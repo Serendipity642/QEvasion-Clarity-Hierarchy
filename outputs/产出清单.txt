@@ -1,0 +1,14 @@
+实验与大作业产出对照（报告文字由用户自行填写）
+============================================================
+（一）数据准备 → data_preparation.txt、data_version.json、代码片段_数据读取与标签映射.txt、adapter_config.json
+（二）EDA → eda_facts.txt、表_字段类型与缺失比例.csv、表1_数据统计记录.csv、图1_类别分布.png（训练集两类标签 + 测试集 clarity_label；测试集 evasion_label 未标注）、图2_长度分布.png（含按标签比较）、补充图_按标签分组长度箱线图.png
+（三）模型与基线 → 表_基线A消融对比.csv、表2_训练配置记录.csv、training_config.json
+（五）评价指标 → 表3_模型总体性能.csv、表4_最佳模型类别级结果.csv、混淆矩阵.csv、混淆矩阵_各模型.csv、图3_关键运行结果.png
+实验过程记录 → 代码片段_数据读取与标签映射.txt、metrics.json、metrics_ablation.csv、predictions.csv、predictions_*.csv、run.log、复现验证记录.txt
+数据处理分析 → 误差分析_事实与假设.txt、表5_典型误判样本.csv、误判样本_15条.csv、误差类型统计.csv、按回答长度分桶表现.csv
+跨场景迁移实验 → adapter_config.json、表7_原任务与迁移任务对比.csv、迁移分析_事实.txt
+复现说明 → README.md、requirements.txt、download_data.py、复现验证记录.txt
+大作业扩展（标签层级） → 扩展_标签层级交叉表.csv、扩展_层级映射规则.csv、扩展_分组划分对比.csv、扩展_类别级结果.csv、扩展_混淆矩阵.csv、扩展_事实与结论.txt、扩展_图_标签层级与性能对比.png
+全部产出及用途 → 文件清单.txt
+============================================================
+总耗时：184.07 秒；最佳模型：TF-IDF + LR (Macro-F1=0.44)

@@ -1,0 +1,14 @@
+大作业扩展：标签层级一致性分析与层级辅助分类（事实记录）
+============================================================
+数据口径：QEvasion train 3448 条；test 的 evasion_label 308/308 全为空字符串，故扩展实验只在 train 内部按 title 分组 80/20 划分（训练 3182 / 验证 266），与官方 test 的三分类结果分开报告。
+层级一致性：clarity_label 与 evasion_label 为确定性层级映射，跨层冲突数=0。Clear Reply 对应 Explicit；Ambivalent 对应 Dodging / Implicit / General / Deflection / Partial/half-answer；Clear Non-Reply 对应 Declining to answer / Claims ignorance / Clarification。
+
+四组对比（同划分、同 TF-IDF uni+bigram + LR C=1.0 balanced、种子 42）：
+        方法  Accuracy  Macro-P  Macro-R  Macro-F1
+ A 粗粒度直接分类    0.5677   0.4485   0.4197    0.4257
+  B 细粒度硬映射    0.5977   0.4629   0.4272    0.4258
+   C 分层二阶段    0.5827   0.4657   0.4388    0.4471
+D 细粒度软概率融合    0.6541   0.7375   0.4420    0.4373
+
+最优方法：C 分层二阶段，Macro-F1=0.4471，相对粗粒度基线变化=+0.0214。
+结论要点：两层标注严格对应、零冲突，因此一致性的研究价值不在检验冲突，而在检验细粒度监督能否改善粗粒度决策边界。细粒度九分类硬映射回三类（B）与直接三分类（A）基本持平，说明单纯增加细粒度类别数并不自动带来增益；分层二阶段（C）将 Clear Reply 与两类回避分开建模，Macro-F1 最高（0.4471），其中 Clear Reply 的 F1 由 0.3472 提升至 0.4052，表明层级结构主要在相邻类别边界上发挥作用；软概率融合（D）Accuracy 最高但 Clear Reply 召回仅 0.1279，属于押多数类，印证以 Macro-F1 为主指标的必要性。

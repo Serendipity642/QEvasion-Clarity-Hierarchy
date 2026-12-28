@@ -1,0 +1,13 @@
+﻿方法,真实标签,Clear Reply,Ambivalent Reply,Clear Non-Reply
+A 粗粒度直接分类,Clear Reply,25,59,2
+A 粗粒度直接分类,Ambivalent Reply,31,122,8
+A 粗粒度直接分类,Clear Non-Reply,2,13,4
+B 细粒度硬映射,Clear Reply,20,62,4
+B 细粒度硬映射,Ambivalent Reply,19,135,7
+B 细粒度硬映射,Clear Non-Reply,3,12,4
+C 分层二阶段,Clear Reply,31,54,1
+C 分层二阶段,Ambivalent Reply,32,120,9
+C 分层二阶段,Clear Non-Reply,4,11,4
+D 细粒度软概率融合,Clear Reply,11,74,1
+D 细粒度软概率融合,Ambivalent Reply,0,159,2
+D 细粒度软概率融合,Clear Non-Reply,0,15,4

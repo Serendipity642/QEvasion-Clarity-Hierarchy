@@ -1,0 +1,136 @@
+{
+  "data_date": "2026-12-22",
+  "run_date": "2026-12-26",
+  "seed": 42,
+  "python": "3.13.0",
+  "best_model": "TF-IDF + LR",
+  "best_macro_f1": 0.44,
+  "models": {
+    "多数类基线": {
+      "Accuracy": 0.6688,
+      "Macro-P": 0.2229,
+      "Macro-R": 0.3333,
+      "Macro-F1": 0.2672
+    },
+    "TF-IDF + LR": {
+      "Accuracy": 0.4935,
+      "Macro-P": 0.4326,
+      "Macro-R": 0.4629,
+      "Macro-F1": 0.44
+    },
+    "预训练表示": {
+      "Accuracy": 0.6396,
+      "Macro-P": 0.4601,
+      "Macro-R": 0.425,
+      "Macro-F1": 0.4341
+    },
+    "预训练模型+改进": {
+      "Accuracy": 0.5292,
+      "Macro-P": 0.4294,
+      "Macro-R": 0.4707,
+      "Macro-F1": 0.4352
+    },
+    "迁移数据模型": {
+      "Accuracy": 0.574,
+      "Macro-P": 0.5756,
+      "Macro-R": 0.5748,
+      "Macro-F1": 0.5732
+    }
+  },
+  "details": {
+    "多数类基线": {
+      "predictions": "predictions_dummy.csv"
+    },
+    "TF-IDF + LR": {
+      "最优配置": "TF-IDF+LR (unigram+bigram, class_weight=balanced)",
+      "向量维度": 20000,
+      "耗时秒": 2.7,
+      "predictions": "predictions_tfidf.csv",
+      "per_class_f1": [
+        0.2553,
+        0.6203,
+        0.4444
+      ]
+    },
+    "预训练表示": {
+      "模型": "sentence-transformers/all-MiniLM-L6-v2",
+      "向量维度": 1536,
+      "耗时秒": 143.47,
+      "predictions": "predictions_st.csv",
+      "per_class_f1": [
+        0.3636,
+        0.7671,
+        0.1714
+      ]
+    },
+    "预训练模型+改进": {
+      "改进": "class_weight=balanced",
+      "向量维度": 1536,
+      "耗时秒": 1.11,
+      "predictions": "predictions_st_balanced.csv"
+    },
+    "迁移数据模型": {
+      "数据集": "QNLI",
+      "标签空间": "2 类",
+      "predictions": "predictions_qnli_adapted.csv"
+    }
+  },
+  "transfer": {
+    "dummy": {
+      "Accuracy": 0.508,
+      "Macro-P": 0.254,
+      "Macro-R": 0.5,
+      "Macro-F1": 0.3369
+    },
+    "direct": {
+      "Accuracy": 0.474,
+      "Macro-P": 0.4707,
+      "Macro-R": 0.478,
+      "Macro-F1": 0.4413
+    },
+    "adapted": {
+      "Accuracy": 0.574,
+      "Macro-P": 0.5756,
+      "Macro-R": 0.5748,
+      "Macro-F1": 0.5732
+    },
+    "vec_dim": 17318,
+    "max_len": 109
+  },
+  "hierarchy": {
+    "conflicts": 0,
+    "split": {
+      "train": 3182,
+      "val": 266
+    },
+    "metrics": {
+      "A 粗粒度直接分类": {
+        "Accuracy": 0.5677,
+        "Macro-P": 0.4485,
+        "Macro-R": 0.4197,
+        "Macro-F1": 0.4257
+      },
+      "B 细粒度硬映射": {
+        "Accuracy": 0.5977,
+        "Macro-P": 0.4629,
+        "Macro-R": 0.4272,
+        "Macro-F1": 0.4258
+      },
+      "C 分层二阶段": {
+        "Accuracy": 0.5827,
+        "Macro-P": 0.4657,
+        "Macro-R": 0.4388,
+        "Macro-F1": 0.4471
+      },
+      "D 细粒度软概率融合": {
+        "Accuracy": 0.6541,
+        "Macro-P": 0.7375,
+        "Macro-R": 0.442,
+        "Macro-F1": 0.4373
+      }
+    },
+    "best": "C 分层二阶段",
+    "delta": 0.0214
+  },
+  "total_seconds": 184.07
+}

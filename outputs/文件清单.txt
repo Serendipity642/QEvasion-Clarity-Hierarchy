@@ -1,0 +1,47 @@
+outputs 文件清单（共 46 个）
+============================================================
+adapter_config.json | 861 B | 迁移配置（字段映射与标签映射）
+data_preparation.txt | 1897 B | （一）数据准备检查清单与版本信息
+data_version.json | 504 B | 数据集版本（revision/last_modified/获取日期）
+eda_facts.txt | 3628 B | （二）EDA 全部统计事实（含 president/title/url 泄漏）
+metrics.json | 3180 B | 全部指标与配置汇总
+metrics_ablation.csv | 407 B | baseline A 消融指标 CSV
+predictions.csv | 19489 B | 最佳模型预测文件（id/gold/prediction/概率）
+predictions_dummy.csv | 16507 B | 多数类基线预测文件
+predictions_qnli_adapted.csv | 25886 B | 适配后训练预测文件
+predictions_qnli_direct.csv | 26280 B | 直接迁移预测文件
+predictions_qnli_dummy.csv | 20445 B | 迁移数据基线预测文件
+predictions_st.csv | 19746 B | 预训练表示预测文件
+predictions_st_balanced.csv | 19460 B | 预训练+改进预测文件
+predictions_tfidf.csv | 19489 B | TF-IDF+LR 预测文件
+run.log | 11826 B | 完整运行日志（环境、耗时、关键日志）
+training_config.json | 1073 B | 预处理/训练/种子全参数
+产出清单.txt | 1856 B | 报告位置 → 产出文件对照
+代码片段_数据读取与标签映射.txt | 1177 B | 实验过程记录第1项：可截图代码片段与输出
+图1_类别分布.png | 146518 B | 报告图1（clarity/evasion 训练集分布 + clarity 测试集分布）
+图2_长度分布.png | 83925 B | 报告图2（长度分布 + 按标签比较）
+图3_关键运行结果.png | 76466 B | 报告图3（Macro-F1 对比 + 混淆矩阵）
+复现验证记录.txt | 1767 B | 实验过程记录第5项：复现验证方法与结果
+扩展_事实与结论.txt | 1840 B | 大作业扩展：口径、映射、四组指标与结论要点
+扩展_分组划分对比.csv | 250 B | 大作业扩展：A/B/C/D 四组 Accuracy/Macro-P/R/F1
+扩展_图_标签层级与性能对比.png | 82515 B | 大作业扩展：细粒度分布与四组 Macro-F1 对比图
+扩展_层级映射规则.csv | 361 B | 大作业扩展：9 类细粒度策略 → 3 类粗粒度映射与冲突数
+扩展_标签层级交叉表.csv | 316 B | 大作业扩展：clarity_label × evasion_label 交叉表
+扩展_混淆矩阵.csv | 626 B | 大作业扩展：四组混淆矩阵
+扩展_类别级结果.csv | 1047 B | 大作业扩展：四组类别级 Precision/Recall/F1
+按回答长度分桶表现.csv | 168 B | 按回答长度分桶的 Accuracy/Macro-F1/误判率
+混淆矩阵.csv | 123 B | 最佳模型混淆矩阵（行=真实，列=预测）
+混淆矩阵_各模型.csv | 558 B | 各源任务模型混淆矩阵，便于横向比较
+补充图_按标签分组长度箱线图.png | 81377 B | EDA 补充图（按 clarity_label 分组的问题/回答长度）
+表1_数据统计记录.csv | 206 B | 表1（5列×4行，原模板）
+表2_训练配置记录.csv | 270 B | 表2（6列×3行，原模板）
+表3_模型总体性能.csv | 513 B | 表3（6列×5行，原模板）
+表4_最佳模型类别级结果.csv | 200 B | 表4（5列×4行，原模板）
+表5_典型误判样本.csv | 1971 B | 表5（6列×5行，原模板）
+表7_原任务与迁移任务对比.csv | 500 B | 表7（4列×4行，原模板）
+表_基线A消融对比.csv | 407 B | baseline A 的 unigram/bigram × class_weight 消融结果
+表_字段类型与缺失比例.csv | 568 B | EDA：QEvasion train/test 字段类型与缺失比例
+误判样本_15条.csv | 5640 B | 15 条误判样本（满足 ≥10 条要求）
+误差分析_事实与假设.txt | 4330 B | 总体结果分析 4 问的事实素材与 2 条改进假设
+误差类型统计.csv | 180 B | 7 类误差归因的计数统计
+迁移分析_事实.txt | 1214 B | 迁移分析 2 问的事实素材

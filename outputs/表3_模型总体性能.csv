@@ -1,0 +1,6 @@
+﻿模型,Accuracy,Macro-P,Macro-R,Macro-F1,备注
+多数类基线,0.6688,0.2229,0.3333,0.2672,"DummyClassifier, most_frequent"
+TF-IDF + LR,0.4935,0.4326,0.4629,0.44,"TF-IDF+LR (unigram+bigram, class_weight=balanced)"
+预训练表示,0.6396,0.4601,0.425,0.4341,all-MiniLM-L6-v2 + LR（未加权）
+预训练模型+改进,0.5292,0.4294,0.4707,0.4352,all-MiniLM-L6-v2 + LR（class_weight=balanced）
+迁移数据模型,0.574,0.5756,0.5748,0.5732,QNLI 适配后训练，标签体系不同，仅作迁移对照

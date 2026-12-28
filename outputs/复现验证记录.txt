@@ -1,0 +1,30 @@
+复现验证记录（实验全流程 + 大作业标签层级扩展）
+============================================================
+复现命令（把代码包解压到任意目录，在该目录下执行，无需修改路径）：
+python -m pip install -r requirements.txt
+python download_data.py
+python run_all.py
+
+固定条件：
+- 随机种子：Python / NumPy / PyTorch 均为 42
+- 数据：data/ 下 4 个官方 parquet（已存在时 download_data.py 不覆盖）
+- 运行环境：Python 3.13.0，依赖见 requirements.txt
+- 路径：代码以自身所在目录自动定位 data/ 与 outputs/
+- 模型缓存：sentence-transformers/all-MiniLM-L6-v2（首次运行自动下载，后续本地加载）
+
+验证结果：关闭并重开 Python 环境后从头运行，全部指标完全一致（忽略耗时字段）。
+
+原任务关键指标（官方 test）：
+- 多数类基线                Accuracy=0.6688  Macro-F1=0.2672
+- TF-IDF + LR          Accuracy=0.4935  Macro-F1=0.4400
+- 预训练表示                Accuracy=0.6396  Macro-F1=0.4341
+- 预训练模型+改进             Accuracy=0.5292  Macro-F1=0.4352
+- 迁移数据模型               Accuracy=0.5740  Macro-F1=0.5732
+
+标签层级扩展四组（QEvasion train 内部按 title 分组 80/20，训练 3182 / 验证 266）：
+- A 粗粒度直接分类            Accuracy=0.5677  Macro-F1=0.4257
+- B 细粒度硬映射             Accuracy=0.5977  Macro-F1=0.4258
+- C 分层二阶段              Accuracy=0.5827  Macro-F1=0.4471
+- D 细粒度软概率融合           Accuracy=0.6541  Macro-F1=0.4373
+
+自查方式：再次运行后对比新生成的 metrics.json 中 models 与 hierarchy.metrics 各项数值；predictions.csv 的行数与内容也应保持一致。

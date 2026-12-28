@@ -1,0 +1,27 @@
+# 代码片段：数据读取与标签映射
+from datasets import load_dataset
+import pandas as pd
+from config import ADAPTERS, DATA, SEED, VERSION_DATE
+
+# 在线读取可用：ds = load_dataset("ailsntua/QEvasion")
+
+# 本次读取本地官方 train/test parquet，保证离线可复现
+tr = pd.read_parquet(DATA / ADAPTERS["qevasion"]["train_file"])
+te = pd.read_parquet(DATA / ADAPTERS["qevasion"]["test_file"])
+
+# 标签映射（Ambivalent 即报告中的 Ambivalent Reply）
+label_mapping = ADAPTERS["qevasion"]["label_mapping"]
+tr["label"] = tr["clarity_label"].map(label_mapping)
+te["label"] = te["clarity_label"].map(label_mapping)
+
+# 统一字段适配器：text_a / text_b / label / group
+tr["text_a"], tr["text_b"] = tr["question"], tr["interview_answer"]
+te["text_a"], te["text_b"] = te["question"], te["interview_answer"]
+tr["group"], te["group"] = tr["title"], te["title"]
+
+print("标签映射:", label_mapping)
+print("train:", len(tr), "test:", len(te), "seed:", SEED, "date:", VERSION_DATE)
+
+----- 运行输出 -----
+标签映射: {'Clear Reply': 0, 'Ambivalent': 1, 'Clear Non-Reply': 2}
+train: 3448 test: 308 seed: 42 date: 2026-12-22

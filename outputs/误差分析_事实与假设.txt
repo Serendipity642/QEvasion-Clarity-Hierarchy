@@ -1,0 +1,61 @@
+最佳模型：TF-IDF + LR
+误判总数：156/308
+说明：表5 与 15 条误判的误差类型/原因由规则自动初筛，写入报告前请人工核对文本。
+
+【各类别 F1 与混淆矩阵】
+              类别  样本数  Precision  Recall     F1
+     Clear Reply   79     0.2202  0.3038 0.2553
+Ambivalent Reply  206     0.6905  0.5631 0.6203
+ Clear Non-Reply   23     0.3871  0.5217 0.4444
+   Macro Average  308     0.4326  0.4629 0.4400
+                  Clear Reply  Ambivalent Reply  Clear Non-Reply
+Clear Reply                24                47                8
+Ambivalent Reply           79               116               11
+Clear Non-Reply             6                 5               12
+
+【误判与回答长度的关系】
+误判样本平均回答长度=314.0 词；全部样本平均回答长度=345.5 词
+按误差类型：
+误差类型/原因
+隐式回答      46
+标签边界模糊    43
+长而空泛      41
+明确拒答      11
+数据噪声       7
+部分回答       5
+主题转移       3
+
+【按回答长度分桶的表现】
+   回答长度分桶  样本数  Accuracy  Macro-F1    误判率
+   <200 词  109    0.3853    0.3926 0.6147
+200-500 词  123    0.5285    0.4081 0.4715
+   >500 词   76    0.5921    0.3236 0.4079
+
+【按 president 分组的表现（QEvasion test 的 president 字段为空，故用 url 分组示例）】
+                                                                                                                                count   mean
+url                                                                                                                                         
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-5                                                         29  0.345
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-3                                                         27  0.370
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-4                                                         26  0.654
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-chicago                                                   20  0.600
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-with-secretary-state-condoleezza-rice-crawford-texas      20  0.550
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-with-prime-minister-tony-blair-the-united-kingdom-0       12  0.417
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-1135                                                      10  0.500
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-with-prime-minister-stephen-harper-canada                 10  0.200
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-with-president-vladimir-v-putin-russia-strelna-russia      9  0.333
+https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-1132                                                       9  0.333
+
+【TF-IDF+LR 各类别最高权重词（表面特征线索）】
+  Clear Reply: yes, sep no, sep yes, no, sep sure, no not, absolutely, sep go, than, follow up, we, so
+  Ambivalent Reply: called, believe, call, and, great, this, of all, yes please, political, do you, sep okay, of that
+  Clear Non-Reply: don know, don, sep don, question, you, what, not be, hear, wish, questions, transcript, talk about
+
+【TF-IDF vs 预训练表示 各类别 F1 对比】
+                  TF-IDF+LR   预训练表示
+Clear Reply          0.2553  0.3636
+Ambivalent Reply     0.6203  0.7671
+Clear Non-Reply      0.4444  0.1714
+
+【2 条可验证的改进假设】
+1. 引入问题-回答交互特征（如 TF-IDF 余弦相似度、疑问词与答案中是否出现对应实体）并同时使用 class_weight='balanced'，预期可提升样本数最少的 Clear Non-Reply 类 Recall；验证方式：在同一测试集上比较 Macro-F1 与该类 Recall 的变化。
+2. 对超过模型最大长度的回答采用"首尾拼接 + 关键句抽取"而非直接截断，预期可减少长而空泛类误判；验证方式：按回答长度分桶（<200 / 200-500 / >500 词）比较改进前后的 F1 与长回答子集误判率。

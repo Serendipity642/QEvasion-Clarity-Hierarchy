@@ -1,0 +1,13 @@
+﻿模型,真实标签,Clear Reply,Ambivalent Reply,Clear Non-Reply
+多数类基线,Clear Reply,0,79,0
+多数类基线,Ambivalent Reply,0,206,0
+多数类基线,Clear Non-Reply,0,23,0
+TF-IDF + LR,Clear Reply,24,47,8
+TF-IDF + LR,Ambivalent Reply,79,116,11
+TF-IDF + LR,Clear Non-Reply,6,5,12
+预训练表示,Clear Reply,26,51,2
+预训练表示,Ambivalent Reply,31,168,7
+预训练表示,Clear Non-Reply,7,13,3
+预训练模型+改进,Clear Reply,35,34,10
+预训练模型+改进,Ambivalent Reply,64,119,23
+预训练模型+改进,Clear Non-Reply,7,7,9

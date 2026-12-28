@@ -1,0 +1,35 @@
+{
+  "seed": {
+    "python": 42,
+    "numpy": 42,
+    "torch": 42
+  },
+  "preprocessing": {
+    "separator": " [SEP] ",
+    "tfidf_lowercase": true,
+    "tfidf_token_pattern": "default (?u)\\b\\w\\w+\\b",
+    "special_chars": "TF-IDF 默认忽略标点；ST 使用模型自带 tokenizer",
+    "st_max_seq_length": 512,
+    "st_truncation": "SentenceTransformer 默认截断超长部分",
+    "tfidf_max_length": "不截断（全文本）",
+    "length_unit": "正则 \\w+ 提取连续字母数字串作为词元"
+  },
+  "training": {
+    "classifier": "LogisticRegression",
+    "solver": "lbfgs",
+    "C": 1.0,
+    "max_iter": 1000,
+    "learning_rate": "不适用（lbfgs 自带线搜索）",
+    "batch_size": "不适用（全量批量）",
+    "epochs": 1,
+    "early_stopping": "不适用",
+    "st_encode_batch_size": 64,
+    "class_weight": {
+      "TF-IDF+LR": "None 与 balanced 消融",
+      "预训练表示": null,
+      "预训练模型+改进": "balanced",
+      "迁移模型": null
+    }
+  },
+  "best_model": "TF-IDF + LR"
+}

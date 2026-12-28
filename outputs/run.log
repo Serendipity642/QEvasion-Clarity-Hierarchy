@@ -1,0 +1,178 @@
+======================================================================
+对话问答回避检测与跨场景迁移分析 —— 完整实验流程
+Python=3.13.0 | platform=Windows-11-10.0.26100-SP0 | seed=42
+  numpy=2.5.0
+  pandas=3.0.3
+  sklearn=1.9.0
+  matplotlib=3.11.2
+  torch=2.16.0+cpu
+  sentence_transformers=6.3.0
+======================================================================
+
+[阶段1] 数据准备
+【数据版本与日期】
+  ailsntua/QEvasion: revision=3afc18f0b582b3cfdb927822cff57ddc6e871f9c | last_modified=2025-10-01T10:13:06.000Z | 获取日期=2026-12-22 | 来源=hf-mirror.com
+  nyu-mll/glue: revision=bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c | last_modified=2024-01-30T07:41:18.000Z | 获取日期=2026-12-22 | 来源=hf-mirror.com
+【本地文件校验】
+  qevasion_train.parquet: size=3898012 bytes, sha256=eca7855ada118a52...
+  qevasion_test.parquet: size=258928 bytes, sha256=d1de67bd7b7ea68b...
+  qnli_train.parquet: size=17528917 bytes, sha256=ebc7cb70a5bbde0b...
+  qnli_test.parquet: size=872062 bytes, sha256=e69311b81dc65589...
+QEvasion 标签命名：['Ambivalent', 'Clear Non-Reply', 'Clear Reply']；报告中 Ambivalent Reply 对应数据中的 Ambivalent。
+【标签映射】
+  QEvasion clarity_label: {'Clear Reply': 0, 'Ambivalent': 1, 'Clear Non-Reply': 2}
+  QNLI label: {'entailment': 0, 'not_entailment': 1}（parquet 中为整数 0/1）
+【数据检查（缺失/空文本/重复/异常长度）】
+QEvasion train: 样本=3448, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=58, 文本B长度 P95=936 词, 最长=2206 词
+QEvasion test: 样本=308, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=866 词, 最长=1398 词
+QNLI train(3k): 样本=3000, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=51 词, 最长=114 词
+QNLI test(500): 样本=500, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=53 词, 最长=95 词
+注意：QEvasion test 的 evasion_label 有 308/308 条为空字符串（细粒度策略未标注），isna() 统计为 0 但等效于缺失；不影响 clarity_label 三分类建模。
+处理原则：未在数据理解前删除任何样本；仅对核心字段做共性与长度统计。
+
+[阶段2] 探索性数据分析
+【字段类型与缺失比例】详见 表_字段类型与缺失比例.csv
+                   字段 dtype  train缺失比例  test缺失比例
+                title   str        0.0       1.0
+                 date   str        0.0       1.0
+            president   str        0.0       1.0
+                  url   str        0.0       0.0
+       question_order int64        0.0       0.0
+   interview_question   str        0.0       0.0
+     interview_answer   str        0.0       0.0
+       gpt3.5_summary   str        0.0       1.0
+    gpt3.5_prediction   str        0.0       1.0
+             question   str        0.0       0.0
+         annotator_id   str        0.0       1.0
+           annotator1   str        1.0       0.0
+           annotator2   str        1.0       0.0
+           annotator3   str        1.0       0.0
+            inaudible  bool        0.0       0.0
+   multiple_questions  bool        0.0       0.0
+affirmative_questions  bool        0.0       0.0
+                index int64        0.0       0.0
+        clarity_label   str        0.0       0.0
+        evasion_label   str        0.0       0.0
+
+【clarity_label 分布】
+                 train  test
+clarity_label               
+Ambivalent        2040   206
+Clear Reply       1052    79
+Clear Non-Reply    356    23
+
+【evasion_label 分布（训练集）】
+evasion_label
+Explicit               1052
+Dodging                 706
+Implicit                488
+General                 386
+Deflection              381
+Declining to answer     145
+Claims ignorance        119
+Clarification            92
+Partial/half-answer      79
+测试集 evasion_label 为空字符串的样本数=308/308（细粒度策略未标注，故不绘制测试集 evasion_label 分布；空字符串不计入 isna 缺失比例）
+
+【按 clarity_label 的长度统计】
+                 q_len                a_len             
+                  mean median count    mean median count
+clarity_label                                           
+Ambivalent       15.71   14.0  2040  353.39  262.0  2040
+Clear Non-Reply  13.00   11.0   356  147.58   43.0   356
+Clear Reply      13.82   12.0  1052  290.59  210.0  1052
+
+【president 样本量（train）】
+president
+Donald J. Trump    1325
+Barack Obama       1010
+George W. Bush      714
+Joseph R. Biden     399
+
+【title 样本量（train，前10 / 唯一值数）】
+title
+The President's News Conference                                          1626
+The President's News Conference in Washington, D.C.                       117
+The President's News Conference in Hanoi, Vietnam                          72
+The President's News Conference on Sentosa Island, Singapore               70
+The President's News Conference in Brussels, Belgium                       46
+The President's News Conference in New York City                           46
+The President's News Conference in Bedminster, New Jersey                  45
+The President's News Conference in Osaka, Japan                            45
+The President's News Conference in New Delhi, India                        36
+The President's News Conference With President Andrzej Duda of Poland      35
+title 唯一值数=175
+
+【url 同源泄漏】train url=287, test url=56, 交集=39, test 命中=118/308 (38.3%)
+
+【表1 数据统计记录】
+      数据划分  样本数  缺失样本  平均问题长度  平均回答长度
+     train 3448     0   14.85  312.98
+      test  308     0   15.69  345.48
+迁移数据-train 3000     0   10.13   27.59
+ 迁移数据-test  500     0   10.23   27.94
+
+[阶段3] 模型与基线
+多数类基线: {'Accuracy': 0.6688, 'Macro-P': 0.2229, 'Macro-R': 0.3333, 'Macro-F1': 0.2672}
+TF-IDF+LR (unigram, class_weight=无): {'Accuracy': 0.6753, 'Macro-P': 0.601, 'Macro-R': 0.3909, 'Macro-F1': 0.3893} | 耗时 1.16s
+TF-IDF+LR (unigram, class_weight=balanced): {'Accuracy': 0.5195, 'Macro-P': 0.4063, 'Macro-R': 0.4372, 'Macro-F1': 0.4147} | 耗时 1.24s
+TF-IDF+LR (unigram+bigram, class_weight=无): {'Accuracy': 0.6851, 'Macro-P': 0.7671, 'Macro-R': 0.388, 'Macro-F1': 0.3798} | 耗时 2.98s
+TF-IDF+LR (unigram+bigram, class_weight=balanced): {'Accuracy': 0.4935, 'Macro-P': 0.4326, 'Macro-R': 0.4629, 'Macro-F1': 0.44} | 耗时 2.7s
+加载 Sentence-Transformer 模型（首次运行需从 hf-mirror 下载约 90MB）...
+文本对编码完成：维度=1536，耗时=142.75s
+预训练表示 (ST+LR): {'Accuracy': 0.6396, 'Macro-P': 0.4601, 'Macro-R': 0.425, 'Macro-F1': 0.4341} | 维度 1536 | 耗时 143.47s
+训练"预训练模型+改进"（ST+LR + class_weight=balanced）...
+预训练模型+改进: {'Accuracy': 0.5292, 'Macro-P': 0.4294, 'Macro-R': 0.4707, 'Macro-F1': 0.4352} | 耗时 1.11s
+
+最佳模型：TF-IDF + LR (Macro-F1=0.44)
+表4 最佳模型类别级结果：
+              类别  样本数  Precision  Recall     F1
+     Clear Reply   79     0.2202  0.3038 0.2553
+Ambivalent Reply  206     0.6905  0.5631 0.6203
+ Clear Non-Reply   23     0.3871  0.5217 0.4444
+   Macro Average  308     0.4326  0.4629 0.4400
+混淆矩阵（行=真实，列=预测）：
+                  Clear Reply  Ambivalent Reply  Clear Non-Reply
+Clear Reply                24                47                8
+Ambivalent Reply           79               116               11
+Clear Non-Reply             6                 5               12
+
+[阶段4] 错误分析
+
+[阶段5] 跨场景迁移
+  实验设置  Accuracy  Macro-F1                                                               主要结论
+ 原方法基线    0.4935    0.4400                                   QEvasion 三分类 TF-IDF+LR 在源测试集上的结果
+迁移数据基线    0.5080    0.3369                                            QNLI 二分类多数类基线，检验类别不均衡影响
+  直接迁移    0.4740    0.4413 源模型不重训，按 Clear Reply→entailment、其余→not_entailment 桥接；标签语义不同，假设部分失效
+ 适配后训练    0.5740    0.5732                                 仅替换字段适配器，在同一代码上用 QNLI 训练数据重训，流程可复用
+
+表3 模型总体性能：
+         模型  Accuracy  Macro-P  Macro-R  Macro-F1                                                备注
+      多数类基线    0.6688   0.2229   0.3333    0.2672                    DummyClassifier, most_frequent
+TF-IDF + LR    0.4935   0.4326   0.4629    0.4400 TF-IDF+LR (unigram+bigram, class_weight=balanced)
+      预训练表示    0.6396   0.4601   0.4250    0.4341                        all-MiniLM-L6-v2 + LR（未加权）
+   预训练模型+改进    0.5292   0.4294   0.4707    0.4352      all-MiniLM-L6-v2 + LR（class_weight=balanced）
+     迁移数据模型    0.5740   0.5756   0.5748    0.5732                          QNLI 适配后训练，标签体系不同，仅作迁移对照
+
+[阶段6] 大作业扩展：标签层级一致性分析与层级辅助分类
+[扩展] 粗-细粒度层级冲突数=0（零冲突表示确定性层级映射）
+[扩展] 按 title 分组 80/20 划分：训练=3182，验证=266
+[扩展] A 粗粒度直接分类: {'Accuracy': 0.5677, 'Macro-P': 0.4485, 'Macro-R': 0.4197, 'Macro-F1': 0.4257}
+[扩展] B 细粒度硬映射: {'Accuracy': 0.5977, 'Macro-P': 0.4629, 'Macro-R': 0.4272, 'Macro-F1': 0.4258}
+[扩展] C 分层二阶段: {'Accuracy': 0.5827, 'Macro-P': 0.4657, 'Macro-R': 0.4388, 'Macro-F1': 0.4471}
+[扩展] D 细粒度软概率融合: {'Accuracy': 0.6541, 'Macro-P': 0.7375, 'Macro-R': 0.442, 'Macro-F1': 0.4373}
+
+实验与大作业产出对照（报告文字由用户自行填写）
+============================================================
+（一）数据准备 → data_preparation.txt、data_version.json、代码片段_数据读取与标签映射.txt、adapter_config.json
+（二）EDA → eda_facts.txt、表_字段类型与缺失比例.csv、表1_数据统计记录.csv、图1_类别分布.png（训练集两类标签 + 测试集 clarity_label；测试集 evasion_label 未标注）、图2_长度分布.png（含按标签比较）、补充图_按标签分组长度箱线图.png
+（三）模型与基线 → 表_基线A消融对比.csv、表2_训练配置记录.csv、training_config.json
+（五）评价指标 → 表3_模型总体性能.csv、表4_最佳模型类别级结果.csv、混淆矩阵.csv、混淆矩阵_各模型.csv、图3_关键运行结果.png
+实验过程记录 → 代码片段_数据读取与标签映射.txt、metrics.json、metrics_ablation.csv、predictions.csv、predictions_*.csv、run.log、复现验证记录.txt
+数据处理分析 → 误差分析_事实与假设.txt、表5_典型误判样本.csv、误判样本_15条.csv、误差类型统计.csv、按回答长度分桶表现.csv
+跨场景迁移实验 → adapter_config.json、表7_原任务与迁移任务对比.csv、迁移分析_事实.txt
+复现说明 → README.md、requirements.txt、download_data.py、复现验证记录.txt
+大作业扩展（标签层级） → 扩展_标签层级交叉表.csv、扩展_层级映射规则.csv、扩展_分组划分对比.csv、扩展_类别级结果.csv、扩展_混淆矩阵.csv、扩展_事实与结论.txt、扩展_图_标签层级与性能对比.png
+全部产出及用途 → 文件清单.txt
+============================================================
+总耗时：184.07 秒；最佳模型：TF-IDF + LR (Macro-F1=0.44)

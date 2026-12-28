@@ -1,0 +1,80 @@
+【字段类型与缺失比例】详见 表_字段类型与缺失比例.csv
+                   字段 dtype  train缺失比例  test缺失比例
+                title   str        0.0       1.0
+                 date   str        0.0       1.0
+            president   str        0.0       1.0
+                  url   str        0.0       0.0
+       question_order int64        0.0       0.0
+   interview_question   str        0.0       0.0
+     interview_answer   str        0.0       0.0
+       gpt3.5_summary   str        0.0       1.0
+    gpt3.5_prediction   str        0.0       1.0
+             question   str        0.0       0.0
+         annotator_id   str        0.0       1.0
+           annotator1   str        1.0       0.0
+           annotator2   str        1.0       0.0
+           annotator3   str        1.0       0.0
+            inaudible  bool        0.0       0.0
+   multiple_questions  bool        0.0       0.0
+affirmative_questions  bool        0.0       0.0
+                index int64        0.0       0.0
+        clarity_label   str        0.0       0.0
+        evasion_label   str        0.0       0.0
+
+【clarity_label 分布】
+                 train  test
+clarity_label               
+Ambivalent        2040   206
+Clear Reply       1052    79
+Clear Non-Reply    356    23
+
+【evasion_label 分布（训练集）】
+evasion_label
+Explicit               1052
+Dodging                 706
+Implicit                488
+General                 386
+Deflection              381
+Declining to answer     145
+Claims ignorance        119
+Clarification            92
+Partial/half-answer      79
+测试集 evasion_label 为空字符串的样本数=308/308（细粒度策略未标注，故不绘制测试集 evasion_label 分布；空字符串不计入 isna 缺失比例）
+
+【按 clarity_label 的长度统计】
+                 q_len                a_len             
+                  mean median count    mean median count
+clarity_label                                           
+Ambivalent       15.71   14.0  2040  353.39  262.0  2040
+Clear Non-Reply  13.00   11.0   356  147.58   43.0   356
+Clear Reply      13.82   12.0  1052  290.59  210.0  1052
+
+【president 样本量（train）】
+president
+Donald J. Trump    1325
+Barack Obama       1010
+George W. Bush      714
+Joseph R. Biden     399
+
+【title 样本量（train，前10 / 唯一值数）】
+title
+The President's News Conference                                          1626
+The President's News Conference in Washington, D.C.                       117
+The President's News Conference in Hanoi, Vietnam                          72
+The President's News Conference on Sentosa Island, Singapore               70
+The President's News Conference in Brussels, Belgium                       46
+The President's News Conference in New York City                           46
+The President's News Conference in Bedminster, New Jersey                  45
+The President's News Conference in Osaka, Japan                            45
+The President's News Conference in New Delhi, India                        36
+The President's News Conference With President Andrzej Duda of Poland      35
+title 唯一值数=175
+
+【url 同源泄漏】train url=287, test url=56, 交集=39, test 命中=118/308 (38.3%)
+
+【表1 数据统计记录】
+      数据划分  样本数  缺失样本  平均问题长度  平均回答长度
+     train 3448     0   14.85  312.98
+      test  308     0   15.69  345.48
+迁移数据-train 3000     0   10.13   27.59
+ 迁移数据-test  500     0   10.23   27.94

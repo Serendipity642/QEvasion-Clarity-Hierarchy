@@ -1,0 +1,5 @@
+﻿配置,向量维度,Accuracy,Macro-P,Macro-R,Macro-F1,耗时秒
+"TF-IDF+LR (unigram, class_weight=无)",11614,0.6753,0.601,0.3909,0.3893,1.16
+"TF-IDF+LR (unigram, class_weight=balanced)",11614,0.5195,0.4063,0.4372,0.4147,1.24
+"TF-IDF+LR (unigram+bigram, class_weight=无)",20000,0.6851,0.7671,0.388,0.3798,2.98
+"TF-IDF+LR (unigram+bigram, class_weight=balanced)",20000,0.4935,0.4326,0.4629,0.44,2.7

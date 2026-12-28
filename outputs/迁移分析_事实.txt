@@ -1,0 +1,6 @@
+【迁移分析素材】
+1. 共同点：两者均为 text_a + text_b 的文本对关系判断，例如 QEvasion 比较问题信息需求与回答供给，QNLI 比较 question 与 sentence 是否包含答案；均存在类别不均衡与来源相似性问题。
+2. 区别：QEvasion 的标签是"回答清晰度/回避策略"（3 类，语用层面），QNLI 的标签是"文本蕴含/是否包含答案"（2 类，语义层面）。因此"把回答判为回避"的假设在 QNLI 中不成立，直接迁移必须显式桥接标签空间。
+3. 直接迁移 Accuracy=0.474, Macro-F1=0.4413；适配后训练 Accuracy=0.574, Macro-F1=0.5732。差异说明：文本对输入接口、向量化、分类器与评估代码均可复用，但标签定义与词表分布需随场景重新适配。
+4. 可复用设计：字段适配器（dataset_name/text_a_column/text_b_column/label_column/label_mapping/group_column）、统一 text_a [SEP] text_b 拼接、统一指标与预测文件格式。
+5. 不再成立的假设：源任务依赖表态词与回答长度的表面线索（如明确不回答类回答更短）、三类标签语义、以及按 president/title 分组的泄漏检查方式（QNLI 无该字段）。

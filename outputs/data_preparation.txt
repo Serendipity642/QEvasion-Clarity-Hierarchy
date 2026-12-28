@@ -1,0 +1,19 @@
+【数据版本与日期】
+  ailsntua/QEvasion: revision=3afc18f0b582b3cfdb927822cff57ddc6e871f9c | last_modified=2025-10-01T10:13:06.000Z | 获取日期=2026-12-22 | 来源=hf-mirror.com
+  nyu-mll/glue: revision=bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c | last_modified=2024-01-30T07:41:18.000Z | 获取日期=2026-12-22 | 来源=hf-mirror.com
+【本地文件校验】
+  qevasion_train.parquet: size=3898012 bytes, sha256=eca7855ada118a52...
+  qevasion_test.parquet: size=258928 bytes, sha256=d1de67bd7b7ea68b...
+  qnli_train.parquet: size=17528917 bytes, sha256=ebc7cb70a5bbde0b...
+  qnli_test.parquet: size=872062 bytes, sha256=e69311b81dc65589...
+QEvasion 标签命名：['Ambivalent', 'Clear Non-Reply', 'Clear Reply']；报告中 Ambivalent Reply 对应数据中的 Ambivalent。
+【标签映射】
+  QEvasion clarity_label: {'Clear Reply': 0, 'Ambivalent': 1, 'Clear Non-Reply': 2}
+  QNLI label: {'entailment': 0, 'not_entailment': 1}（parquet 中为整数 0/1）
+【数据检查（缺失/空文本/重复/异常长度）】
+QEvasion train: 样本=3448, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=58, 文本B长度 P95=936 词, 最长=2206 词
+QEvasion test: 样本=308, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=866 词, 最长=1398 词
+QNLI train(3k): 样本=3000, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=51 词, 最长=114 词
+QNLI test(500): 样本=500, 核心字段缺失=0, 空文本A=0, 空文本B=0, 重复文本对=0, 文本B长度 P95=53 词, 最长=95 词
+注意：QEvasion test 的 evasion_label 有 308/308 条为空字符串（细粒度策略未标注），isna() 统计为 0 但等效于缺失；不影响 clarity_label 三分类建模。
+处理原则：未在数据理解前删除任何样本；仅对核心字段做共性与长度统计。

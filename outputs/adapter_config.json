@@ -1,0 +1,33 @@
+{
+  "qevasion": {
+    "dataset_name": "ailsntua/QEvasion",
+    "text_a_column": "question",
+    "text_b_column": "interview_answer",
+    "label_column": "clarity_label",
+    "label_mapping": {
+      "Clear Reply": 0,
+      "Ambivalent": 1,
+      "Clear Non-Reply": 2
+    },
+    "group_column": "title",
+    "id_column": "index",
+    "train_file": "qevasion_train.parquet",
+    "test_file": "qevasion_test.parquet"
+  },
+  "qnli": {
+    "dataset_name": "nyu-mll/glue (qnli)",
+    "text_a_column": "question",
+    "text_b_column": "sentence",
+    "label_column": "label",
+    "label_mapping": {
+      "entailment": 0,
+      "not_entailment": 1
+    },
+    "group_column": null,
+    "id_column": null,
+    "train_file": "qnli_train.parquet",
+    "test_file": "qnli_test.parquet",
+    "sample_train": 3000,
+    "sample_test": 500
+  }
+}
